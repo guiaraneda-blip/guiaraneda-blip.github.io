@@ -14,14 +14,33 @@
   <p>Escaneo de puertos con nmap para detectar servicios y versiones:</p>
   <pre>nmap -sV 192.168.100.20</pre>
 
-  <h2>Hallazgos</h2>
+  <h2>Hallazgos y remediación</h2>
+  <p>Metasploitable 2 es vulnerable a propósito. La remediación de cada hallazgo es la que aplicaría si esos servicios estuvieran en un servidor real.</p>
   <ul>
-    <li>Puerto 1524 — Bindshell expuesta (acceso root sin autenticación)</li>
-    <li>Puerto 21 — vsftpd 2.3.4 (CVE-2011-2523, backdoor)</li>
-    <li>Puerto 6667 — UnrealIRCd 3.2.8.1 (CVE-2010-2075, backdoor)</li>
-    <li>Puerto 445 — Samba usermap_script (CVE-2007-2447)</li>
-    <li>Puerto 22 — SSH credenciales default (msfadmin/msfadmin)</li>
-    <li>Puerto 23 — Telnet, credenciales en texto plano</li>
+    <li>
+      <strong>Puerto 1524 — Bindshell expuesta</strong> (acceso root sin autenticación)<br>
+      <em>Remediación:</em> eliminar el servicio que la abre (la entrada <code>ingreslock</code> en <code>/etc/inetd.conf</code>) y bloquear el puerto en el firewall. Un equipo con una shell root expuesta se da por comprometido: reinstalarlo desde una imagen limpia.
+    </li>
+    <li>
+      <strong>Puerto 21 — vsftpd 2.3.4</strong> (CVE-2011-2523, backdoor)<br>
+      <em>Remediación:</em> reemplazarlo por el paquete oficial de la distribución en una versión actual; el backdoor venía en un código fuente alterado. Si FTP no es necesario, desactivarlo y usar SFTP.
+    </li>
+    <li>
+      <strong>Puerto 6667 — UnrealIRCd 3.2.8.1</strong> (CVE-2010-2075, backdoor)<br>
+      <em>Remediación:</em> reinstalar una versión oficial actual verificando la firma o el checksum del paquete, porque el backdoor venía en un paquete alterado en los mirrors. Si el servicio no se usa, no exponerlo.
+    </li>
+    <li>
+      <strong>Puerto 445 — Samba usermap_script</strong> (CVE-2007-2447)<br>
+      <em>Remediación:</em> actualizar Samba (la falla se corrigió en la versión 3.0.25), quitar la opción <code>username map script</code> de <code>smb.conf</code> y limitar los puertos 139/445 a la red interna.
+    </li>
+    <li>
+      <strong>Puerto 22 — SSH con credenciales por defecto</strong> (msfadmin/msfadmin)<br>
+      <em>Remediación:</em> cambiar la contraseña, exigir autenticación por llave (<code>PasswordAuthentication no</code>), limitar los usuarios con <code>AllowUsers</code> y frenar la fuerza bruta con fail2ban.
+    </li>
+    <li>
+      <strong>Puerto 23 — Telnet, credenciales en texto plano</strong><br>
+      <em>Remediación:</em> desactivar Telnet y administrar el equipo por SSH, que cifra la sesión.
+    </li>
   </ul>
 
   <h2>Acceso via Bindshell (puerto 1524)</h2>
